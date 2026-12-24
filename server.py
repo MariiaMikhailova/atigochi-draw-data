@@ -126,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply({},404)
     def do_POST(self):
         port=self.server.server_port
-        if self.headers.get('Origin')!=origin(port) or self.headers.get_content_type()!='application/json':
+        if self.headers.get('Sec-Fetch-Site','same-origin')!='same-origin' or self.headers.get_content_type()!='application/json':
             return self.reply({},403)
         if self.path!='/join' and (port!=8001 or self.path not in ('/state','/round','/reset')):
             return self.reply({},403)
