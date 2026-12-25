@@ -39,7 +39,7 @@ def persist(d):
     git('push','origin','HEAD:refs/heads/main')
 
 def view(d):
-    link=origin(8000)+'/#'+d['room']
+    link='https://mariiamikhailova.github.io/atigochi-draw/#join'
     return dict(id=d['room'],url=link,wins=d['wins'],list=[
         dict(n=i,name=name,hero=hero) for i,(_,name,hero) in enumerate(d['entries'],1)])
 
@@ -113,6 +113,8 @@ class Handler(BaseHTTPRequestHandler):
         body=obj if html else json.dumps(obj,ensure_ascii=False).encode()
         self.send_response(code)
         self.send_header('Content-Type',('text/html' if html else 'application/json')+'; charset=utf-8')
+        if self.server.server_port == 8000 and self.path == '/status':
+            self.send_header('Access-Control-Allow-Origin','https://mariiamikhailova.github.io')
         self.send_header('Cache-Control','no-store')
         self.send_header('Referrer-Policy','no-referrer')
         self.send_header('X-Frame-Options','DENY')
@@ -121,6 +123,10 @@ class Handler(BaseHTTPRequestHandler):
         try:self.wfile.write(body)
         except OSError:pass
     def do_GET(self):
+        if self.server.server_port == 8000 and self.path == '/status':
+            draw = current
+            return self.reply({'room': draw['room'], 'open': healthy and not draw['wins'], 'healthy': healthy})
+
         if self.path=='/host' and self.server.server_port==8001 or self.path=='/' and self.server.server_port==8000:
             return self.reply(PAGE)
         self.reply({},404)
